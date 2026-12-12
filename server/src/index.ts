@@ -6,6 +6,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import { createServer } from "node:http";
 import { connectDatabase } from "./config/database.js";
+import authRoutes from "./auth/auth.routes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use("/api/auth", authRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.status(200).json({

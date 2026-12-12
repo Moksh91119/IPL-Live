@@ -25,57 +25,67 @@ async function simulateMatch() {
     while (match.status === "live") {
       const outcome = outcomes[ballIndex % outcomes.length];
 
-      const striker = match.batters.find((b) => b.isOnStrike);
+      const striker = match.batters.find(
+        (batter) => batter.isOnStrike && !batter.isOut,
+      );
 
-      if (!striker) break;
+      if (!striker) {
+        throw new Error("No active striker found.");
+      }
 
       const isWicket = ballIndex === 11 || ballIndex === 25;
-      const isLegalDelivery = true;
-
       const currentBalls = match.currentOverBalls;
 
-      if (isWicket && match.wickets < 9) {
+      // Every simulated delivery in this demo is legal.
+      striker.balls += 1;
+
+      if (isWicket) {
         match.wickets += 1;
-        currentBalls.push("W");
+        striker.isOut = true;
         striker.isOnStrike = false;
 
-        match.batters.push({
-          name: `Batter ${match.wickets + 2}`,
-          runs: 0,
-          balls: 0,
-          isOnStrike: true,
-        });
-
+        currentBalls.push("W");
         match.bowler.wickets += 1;
+
+        // A new batter enters unless the innings is all out.
+        if (match.wickets < 10) {
+          match.batters.push({
+            name: `Batter ${match.batters.length + 1}`,
+            runs: 0,
+            balls: 0,
+            isOnStrike: true,
+            isOut: false,
+          });
+        }
       } else {
         striker.runs += outcome;
-        striker.balls += 1;
-
         match.runs += outcome;
         match.bowler.runsConceded += outcome;
 
         currentBalls.push(outcome === 0 ? "•" : String(outcome));
 
         if (outcome % 2 === 1) {
-          match.batters.forEach((b) => {
-            b.isOnStrike = !b.isOnStrike;
+          const activeBatters = match.batters.filter((batter) => !batter.isOut);
+
+          activeBatters.forEach((batter) => {
+            batter.isOnStrike = !batter.isOnStrike;
           });
         }
       }
 
-      const completedBalls = isLegalDelivery
-        ? Number(match.overs.split(".")[1] || 0) + 1
-        : 0;
+      const completedBalls = Number(match.overs.split(".")[1] || 0) + 1;
 
       const completedOvers = Number(match.overs.split(".")[0] || 0);
 
       if (completedBalls === 6) {
         match.overs = `${completedOvers + 1}.0`;
-        match.bowler.overs = `${completedOvers + 1}.0`;
+        match.bowler.overs = match.overs;
         match.currentOverBalls = [];
 
-        match.batters.forEach((b) => {
-          b.isOnStrike = !b.isOnStrike;
+        const activeBatters = match.batters.filter((batter) => !batter.isOut);
+
+        activeBatters.forEach((batter) => {
+          batter.isOnStrike = !batter.isOnStrike;
         });
       } else {
         match.overs = `${completedOvers}.${completedBalls}`;
@@ -85,7 +95,8 @@ async function simulateMatch() {
 
       if (
         match.wickets >= 10 ||
-        Number(match.overs.split(".")[0]) >= match.totalOvers
+        completedOvers >= match.totalOvers ||
+        (completedOvers === match.totalOvers - 1 && completedBalls === 6)
       ) {
         match.status = "completed";
       }

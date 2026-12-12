@@ -54,6 +54,10 @@ function calculateEconomy(runs: number, overs: string): string {
 }
 
 function mapLiveMatch(match: LiveMatch): LiveScore {
+  const activeBatters = match.batters
+    .filter((batter) => !batter.isOut)
+    .slice(0, 2);
+
   return {
     status: match.status,
     match: match.matchName,
@@ -64,15 +68,18 @@ function mapLiveMatch(match: LiveMatch): LiveScore {
     overs: match.overs,
     runRate: calculateRunRate(match.runs, match.overs),
     recentBalls: match.currentOverBalls,
-    batters: match.batters.map((batter) => ({
+
+    batters: activeBatters.map((batter) => ({
       name: batter.name,
       runs: batter.runs,
       balls: batter.balls,
+      isOnStrike: batter.isOnStrike,
       strikeRate:
         batter.balls === 0
           ? "0.00"
           : ((batter.runs / batter.balls) * 100).toFixed(2),
     })),
+
     bowlers: [
       {
         name: match.bowler.name,
@@ -150,9 +157,9 @@ export function DashboardPage() {
   const [pendingTeamIds, setPendingTeamIds] = useState<Set<string>>(
     () => new Set(),
   );
-  const [pendingPreferenceIds, setPendingPreferenceIds] = useState<
-    Set<string>
-  >(() => new Set());
+  const [pendingPreferenceIds, setPendingPreferenceIds] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [subscriptionFields, setSubscriptionFields] = useState<
     Record<string, PreferenceField[]>
   >({});
@@ -169,11 +176,11 @@ export function DashboardPage() {
         notificationsResult,
         liveMatchResult,
       ] = await Promise.all([
-          api.getTeams(),
-          api.getSubscriptions(),
-          api.getNotifications(),
-          api.getLiveMatch(),
-        ]);
+        api.getTeams(),
+        api.getSubscriptions(),
+        api.getNotifications(),
+        api.getLiveMatch(),
+      ]);
       const teams = teamsResult.teams.map(mapApiTeam);
       const subscribedIds = new Set(
         subscriptionsResult.subscriptions.map(({ teamId }) =>
@@ -227,10 +234,10 @@ export function DashboardPage() {
     );
     socket.on("notification:new", (notification: ApiNotification) =>
       setData((current) => {
-        const mapped = mapApiNotification(
-          notification,
-          [...current.followedTeams, ...current.discoverTeams],
-        );
+        const mapped = mapApiNotification(notification, [
+          ...current.followedTeams,
+          ...current.discoverTeams,
+        ]);
         if (current.notifications.some((item) => item.id === mapped.id)) {
           return current;
         }
@@ -301,9 +308,7 @@ export function DashboardPage() {
           ? current.discoverTeams.filter((t) => t.id !== team.id)
           : [...current.discoverTeams, team],
       }));
-      setApiNotice(
-        "Unable to update the team subscription. Please try again.",
-      );
+      setApiNotice("Unable to update the team subscription. Please try again.");
     } finally {
       setPendingTeamIds((current) => {
         const next = new Set(current);
@@ -314,7 +319,8 @@ export function DashboardPage() {
   };
   const markAllRead = async () => {
     const unreadIds = new Set(
-      data.notifications.filter((notification) => notification.unread)
+      data.notifications
+        .filter((notification) => notification.unread)
         .map((notification) => notification.id),
     );
     setData((current) => ({
@@ -336,9 +342,7 @@ export function DashboardPage() {
             : notification,
         ),
       }));
-      setApiNotice(
-        "Unable to mark notifications as read. Please try again.",
-      );
+      setApiNotice("Unable to mark notifications as read. Please try again.");
     }
   };
   const updatePreferences = async (

@@ -27,12 +27,14 @@ async function seedMatch() {
           runs: 0,
           balls: 0,
           isOnStrike: true,
+          isOut: false,
         },
         {
           name: "Phil Salt",
           runs: 0,
           balls: 0,
           isOnStrike: false,
+          isOut: false,
         },
       ],
       bowler: {

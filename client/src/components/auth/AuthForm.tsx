@@ -8,7 +8,7 @@ export function AuthForm({ onAuthenticated }: Props) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { login, register, loading } = useAuth();
+  const { login, register, authenticating } = useAuth();
 
   function switchMode(nextMode: "login" | "register") {
     setMode(nextMode);
@@ -130,8 +130,8 @@ export function AuthForm({ onAuthenticated }: Props) {
               {error}
             </p>
           )}
-          <button className="primary-button" disabled={loading}>
-            {loading
+          <button className="primary-button" disabled={authenticating}>
+            {authenticating
               ? "Please wait…"
               : mode === "login"
                 ? "Log in"

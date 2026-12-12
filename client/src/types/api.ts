@@ -52,6 +52,7 @@ export interface ApiMatch {
     runs: number;
     balls: number;
     isOnStrike: boolean;
+    isOut: boolean;
   }[];
   bowler: {
     name: string;

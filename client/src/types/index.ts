@@ -37,8 +37,21 @@ export type Score = {
   runRate: string;
   target?: number;
   recentBalls: string[];
-  batters: { name: string; runs: number; balls: number; strikeRate: string }[];
-  bowlers: { name: string; overs: string; maidens: number; runs: number; wickets: number; economy: string }[];
+  batters: {
+    name: string;
+    runs: number;
+    balls: number;
+    strikeRate: string;
+    isOnStrike?: boolean;
+  }[];
+  bowlers: {
+    name: string;
+    overs: string;
+    maidens: number;
+    runs: number;
+    wickets: number;
+    economy: string;
+  }[];
 };
 
 export type DashboardData = {
@@ -48,5 +61,10 @@ export type DashboardData = {
   notifications: Notification[];
   score: Score;
   titleCounts: { code: string; count: number }[];
-  seasonRecords: { code: string; wins: number; losses: number; points: number }[];
+  seasonRecords: {
+    code: string;
+    wins: number;
+    losses: number;
+    points: number;
+  }[];
 };

@@ -13,6 +13,7 @@ export interface IMatch extends Document {
     runs: number;
     balls: number;
     isOnStrike: boolean;
+    isOut: boolean;
   }[];
   bowler: {
     name: string;
@@ -41,6 +42,7 @@ const matchSchema = new Schema<IMatch>(
         runs: { type: Number, default: 0, min: 0 },
         balls: { type: Number, default: 0, min: 0 },
         isOnStrike: { type: Boolean, default: false },
+        isOut: { type: Boolean, default: false },
       },
     ],
     bowler: {

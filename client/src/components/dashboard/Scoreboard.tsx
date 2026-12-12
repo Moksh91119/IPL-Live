@@ -68,7 +68,10 @@ export function Scoreboard({ score }: { score: ScoreboardScore }) {
           </div>
           {score.batters.map((b) => (
             <div className="score-row" key={b.name}>
-              <b>{b.name}</b>
+              <b>
+                {b.name}
+                {b.isOnStrike ? "*" : ""}
+              </b>
               <span>{b.runs}</span>
               <span>{b.balls}</span>
               <span>{b.strikeRate}</span>

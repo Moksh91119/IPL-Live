@@ -60,12 +60,5 @@ export type DashboardData = {
   followedTeams: Team[];
   discoverTeams: Team[];
   notifications: Notification[];
-  score: Score;
-  titleCounts: { code: string; count: number }[];
-  seasonRecords: {
-    code: string;
-    wins: number;
-    losses: number;
-    points: number;
-  }[];
+  score: Score | null;
 };

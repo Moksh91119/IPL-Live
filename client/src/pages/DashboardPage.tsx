@@ -11,7 +11,6 @@ import {
 import { useAuth } from "../context/useAuth";
 import { api } from "../services/api";
 import { connectSocket } from "../services/socket";
-import { demoDashboard } from "../services/mockData";
 import type { ApiMatch, ApiNotification, ApiTeam } from "../types/api";
 import type { DashboardData, Notification, Team } from "../types";
 import { AdminTeamEditor } from "../components/teams/AdminTeamEditor";
@@ -41,13 +40,6 @@ type LiveScore = DashboardData["score"] & {
 };
 
 function calculateRunRate(runs: number, overs: string): string {
-  const [completedOvers, balls = 0] = overs.split(".").map(Number);
-  const totalBalls = completedOvers * 6 + balls;
-  if (totalBalls === 0) return "0.00";
-  return ((runs * 6) / totalBalls).toFixed(2);
-}
-
-function calculateEconomy(runs: number, overs: string): string {
   const [completedOvers, balls = 0] = overs.split(".").map(Number);
   const totalBalls = completedOvers * 6 + balls;
   if (totalBalls === 0) return "0.00";
@@ -89,7 +81,7 @@ function mapLiveMatch(match: LiveMatch): LiveScore {
         maidens: 0,
         runs: match.bowler.runsConceded,
         wickets: match.bowler.wickets,
-        economy: calculateEconomy(
+        economy: calculateRunRate(
           match.bowler.runsConceded,
           match.bowler.overs,
         ),
@@ -150,13 +142,11 @@ function mapApiNotification(
 export function DashboardPage() {
   const { username, logout, role } = useAuth();
   const [data, setData] = useState<DashboardData>({
-    ...demoDashboard,
-    user: { username: username || "Rahul" },
+    user: { username: username || "" },
     followedTeams: [],
     discoverTeams: [],
     notifications: [],
-    titleCounts: [],
-    seasonRecords: [],
+    score: null,
   });
   const [apiNotice, setApiNotice] = useState("");
   const [pendingTeamIds, setPendingTeamIds] = useState<Set<string>>(
@@ -419,7 +409,9 @@ export function DashboardPage() {
               onUpdated={handleAdminTeamUpdate}
             />
           )}
-          <Scoreboard score={liveScore ?? data.score} />
+          {(liveScore ?? data.score) && (
+            <Scoreboard score={liveScore ?? data.score!} />
+          )}
           <section className="my-teams-section">
             <div className="section-heading">
               <h2>My teams</h2>

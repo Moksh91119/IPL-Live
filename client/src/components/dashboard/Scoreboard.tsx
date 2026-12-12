@@ -24,9 +24,14 @@ export function Scoreboard({ score }: { score: ScoreboardScore }) {
   const overRuns = getOverRuns(score.recentBalls);
   const totalOvers = score.totalOvers ?? 20;
 
+  const [completedOvers, ballsInOver = 0] = score.overs.split(".").map(Number);
+
   const progress =
     totalOvers > 0
-      ? Math.min((Number(score.overs) / totalOvers) * 100, 100)
+      ? Math.min(
+          ((completedOvers * 6 + ballsInOver) / (totalOvers * 6)) * 100,
+          100,
+        )
       : 0;
 
   return (

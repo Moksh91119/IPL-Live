@@ -42,7 +42,10 @@ function swapStrike(match: Awaited<ReturnType<typeof Match.findOne>>) {
 }
 
 async function simulateMatch() {
-  const delayMs = Math.max(0, Number(process.env.SIMULATION_DELAY_MS ?? 2500));
+  const delayMs = Math.max(
+    1000,
+    Number(process.env.SIMULATION_DELAY_MS ?? 25000),
+  );
 
   try {
     await connectDatabase();

@@ -17,18 +17,24 @@ export function NotificationsPanel({
     <aside className="notifications-panel">
       <div className="notifications-heading">
         <h2>Notifications</h2>
-        <button onClick={onMarkAllRead}>Mark all read</button>
+        <button type="button" onClick={onMarkAllRead}>
+          Mark all read
+        </button>
       </div>
       <div className="notification-tabs">
         <button
           className={filter === "all" ? "active" : ""}
           onClick={() => setFilter("all")}
+          type="button"
+          aria-pressed={filter === "all"}
         >
           All <span>{notifications.length}</span>
         </button>
         <button
           className={filter === "unread" ? "active" : ""}
           onClick={() => setFilter("unread")}
+          type="button"
+          aria-pressed={filter === "unread"}
         >
           Unread <span>{notifications.filter((n) => n.unread).length}</span>
         </button>
@@ -46,22 +52,29 @@ export function NotificationsPanel({
                 {item.unread && <i />}
               </div>
               <p>{item.description}</p>
-              {item.details && (
-                <div className="notification-details">
-                  {item.details.map((d) => (
-                    <div key={d.label}>
-                      <span>{d.label}</span>
-                      <b>{d.value}</b>
-                    </div>
-                  ))}
-                </div>
+              {item.details && item.details.length > 0 && (
+                <>
+                  <small>Field changes</small>
+                  <div className="notification-details">
+                    {item.details.map((detail) => (
+                      <div key={detail.label}>
+                        <span>{detail.label}</span>
+                        <b>{detail.value}</b>
+                      </div>
+                    ))}
+                  </div>
+                </>
               )}
               <small>{item.time}</small>
             </div>
           </article>
         ))}
         {visible.length === 0 && (
-          <p className="empty-state">No unread notifications.</p>
+          <p className="empty-state">
+            {filter === "unread"
+              ? "No unread notifications."
+              : "No notifications."}
+          </p>
         )}
       </div>
     </aside>

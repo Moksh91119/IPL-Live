@@ -23,6 +23,9 @@ input {
 button {
   cursor: pointer;
 }
+button:disabled {
+  cursor: not-allowed;
+}
 button:focus-visible,
 input:focus-visible {
   outline: 3px solid #9bc5ff;
@@ -30,4 +33,21 @@ input:focus-visible {
 }
 #root {
   min-height: 100vh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .team-card,
+  .panel,
+  .preference-card {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+  .team-card:hover,
+  .panel:hover,
+  .preference-card:hover {
+    box-shadow: 0 5px 16px #27313c0a;
+  }
 }

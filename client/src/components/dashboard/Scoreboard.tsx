@@ -1,5 +1,25 @@
 import type { Score } from "../../types";
-export function Scoreboard({ score }: { score: Score }) {
+
+type ScoreboardScore = Score & {
+  bowlingTeam?: string;
+};
+
+function getOverRuns(balls: string[]): number {
+  return balls.reduce((total, ball) => {
+    const normalized = ball.toLowerCase();
+    if (normalized === "w") return total;
+    if (normalized.includes("wd") || normalized.includes("nb")) {
+      const runs = Number.parseInt(normalized, 10);
+      return total + (Number.isNaN(runs) ? 1 : runs);
+    }
+    const runs = Number.parseInt(normalized, 10);
+    return total + (Number.isNaN(runs) ? 0 : runs);
+  }, 0);
+}
+
+export function Scoreboard({ score }: { score: ScoreboardScore }) {
+  const overRuns = getOverRuns(score.recentBalls);
+
   return (
     <section className="score-card">
       <div className="score-meta">
@@ -10,12 +30,18 @@ export function Scoreboard({ score }: { score: Score }) {
         <span className="feed-status">● Feed live</span>
       </div>
       <div className="score-main">
-        <div>
+        <div className="score-batting">
           <span className="score-team">{score.battingTeam}</span>
           <strong>
             {score.runs}/{score.wickets}
           </strong>
         </div>
+        {score.bowlingTeam && (
+          <div className="score-bowling">
+            <span className="score-team">{score.bowlingTeam}</span>
+            <small>Bowling</small>
+          </div>
+        )}
         <div className="score-stats">
           <span>
             OVERS<strong>{score.overs} / 20</strong>
@@ -67,8 +93,8 @@ export function Scoreboard({ score }: { score: Score }) {
         </div>
         <div className="this-over">
           <div className="table-heading">
-            <span>THIS OVER · 13</span>
-            <span>13 runs</span>
+            <span>THIS OVER · {score.recentBalls.length}</span>
+            <span>{overRuns} runs</span>
           </div>
           <div className="ball-list">
             {score.recentBalls.map((ball, i) => (

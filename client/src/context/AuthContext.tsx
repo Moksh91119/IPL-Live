@@ -1,13 +1,15 @@
 import {
   createContext,
-  useContext,
+  useCallback,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { api } from "../services/api";
+import { disconnectSocket } from "../services/socket";
 
-type AuthContextValue = {
+export type AuthContextValue = {
   username: string;
   isAuthenticated: boolean;
   loading: boolean;
@@ -17,47 +19,87 @@ type AuthContextValue = {
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+export { AuthContext };
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [username, setUsername] = useState(
-    localStorage.getItem("ipl_username") ?? "",
+  const [username, setUsername] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const clearSession = useCallback(() => {
+    localStorage.removeItem("ipl_token");
+    localStorage.removeItem("ipl_username");
+    disconnectSocket();
+    setUsername("");
+    setIsAuthenticated(false);
+  }, []);
+
+  const saveSession = useCallback(
+    (data: { token: string; user: { username: string } }) => {
+      localStorage.setItem("ipl_token", data.token);
+      localStorage.setItem("ipl_username", data.user.username);
+      setUsername(data.user.username);
+      setIsAuthenticated(true);
+    },
+    [],
   );
-  const [loading, setLoading] = useState(false);
-  const saveSession = (data: { token: string; user: { username: string } }) => {
-    localStorage.setItem("ipl_token", data.token);
-    localStorage.setItem("ipl_username", data.user.username);
-    setUsername(data.user.username);
-  };
-  const authenticate = async (
-    mode: "login" | "register",
-    u: string,
-    p: string,
-  ) => {
-    setLoading(true);
-    try {
-      saveSession(await api[mode](u, p));
-    } finally {
-      setLoading(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      const token = localStorage.getItem("ipl_token");
+
+      if (!token) {
+        if (!cancelled) setLoading(false);
+        return;
+      }
+
+      try {
+        const { user } = await api.getMe();
+        if (!cancelled) {
+          localStorage.setItem("ipl_username", user.username);
+          setUsername(user.username);
+          setIsAuthenticated(true);
+        }
+      } catch {
+        if (!cancelled) clearSession();
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
-  };
+
+    void restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [clearSession]);
+
+  const authenticate = useCallback(
+    async (mode: "login" | "register", u: string, p: string) => {
+      setLoading(true);
+      try {
+        saveSession(await api[mode](u, p));
+      } finally {
+        setLoading(false);
+      }
+    },
+    [saveSession],
+  );
+
+  const logout = useCallback(() => {
+    clearSession();
+  }, [clearSession]);
+
   const value = useMemo(
     () => ({
       username,
-      isAuthenticated: Boolean(localStorage.getItem("ipl_token")),
+      isAuthenticated,
       loading,
       login: (u: string, p: string) => authenticate("login", u, p),
       register: (u: string, p: string) => authenticate("register", u, p),
-      logout: () => {
-        localStorage.removeItem("ipl_token");
-        localStorage.removeItem("ipl_username");
-        setUsername("");
-      },
+      logout,
     }),
-    [username, loading],
+    [username, isAuthenticated, loading, authenticate, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside AuthProvider");
-  return context;
 }

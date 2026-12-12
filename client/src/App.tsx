@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import { AuthPage } from "./pages/AuthPage";
 import { DashboardPage } from "./pages/DashboardPage";
 function AppContent() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const [, refresh] = useState(0);
+
+  if (loading) {
+    return <main role="status">Restoring session…</main>;
+  }
+
   return isAuthenticated ? (
     <DashboardPage key="dashboard" />
   ) : (

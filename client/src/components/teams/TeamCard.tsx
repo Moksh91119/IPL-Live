@@ -4,10 +4,12 @@ export function TeamCard({
   team,
   followed,
   onToggle,
+  disabled = false,
 }: {
   team: Team;
   followed: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 }) {
   return (
     <article className="team-card">
@@ -23,6 +25,10 @@ export function TeamCard({
         <button
           className={`follow-button ${followed ? "following" : ""}`}
           onClick={onToggle}
+          disabled={disabled}
+          aria-pressed={followed}
+          aria-label={`${followed ? "Unfollow" : "Follow"} ${team.name}`}
+          type="button"
         >
           {followed ? "Following" : "Follow"}
         </button>

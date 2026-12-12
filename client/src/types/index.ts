@@ -12,6 +12,11 @@ export type Team = {
   losses?: number;
 };
 
+export type NotificationDetail = {
+  label: string;
+  value: string;
+};
+
 export type Notification = {
   id: string;
   teamCode: string;
@@ -19,7 +24,7 @@ export type Notification = {
   description: string;
   time: string;
   unread: boolean;
-  details?: { label: string; value: string }[];
+  details?: NotificationDetail[];
 };
 
 export type Score = {

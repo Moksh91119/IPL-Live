@@ -1042,3 +1042,573 @@
     grid-template-columns: 1fr;
   }
 }
+
+.auth-page {
+  grid-template-columns: 54% 46%;
+}
+
+.auth-brand {
+  padding: 30px 7%;
+}
+
+.brand-copy {
+  max-width: 490px;
+}
+
+.brand-copy h1 {
+  font-size: clamp(30px, 3.2vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -1.2px;
+  margin-bottom: 14px;
+}
+
+.brand-copy p {
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 440px;
+}
+
+.brand-teams {
+  grid-template-columns: repeat(5, 53px);
+  gap: 5px;
+}
+
+.brand-teams span {
+  height: 27px;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+.auth-form-wrap {
+  padding: 32px;
+}
+
+.auth-form-inner {
+  width: min(100%, 330px);
+}
+
+.auth-form-inner h2 {
+  font-size: 20px;
+}
+
+.muted {
+  font-size: 10px;
+  margin-bottom: 16px;
+}
+
+.auth-tabs {
+  margin-bottom: 15px;
+}
+
+.auth-tabs button {
+  padding: 8px;
+  font-size: 10px;
+}
+
+.auth-form-inner label {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.auth-form-inner input {
+  height: 34px;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+
+.primary-button {
+  font-size: 10px;
+  padding: 9px 15px;
+}
+
+/* Dashboard layout */
+.dashboard-layout {
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 16px;
+  max-width: 1440px;
+  padding: 18px 24px 32px;
+}
+
+.dashboard-shell {
+  background: #eef1f4;
+}
+
+.topbar {
+  height: 46px;
+  padding: 0 24px;
+}
+
+.welcome-row {
+  margin: 0 0 15px;
+}
+
+.welcome-row h1 {
+  font-size: 19px;
+}
+
+.welcome-row p {
+  font-size: 10px;
+}
+
+/* Scorecard */
+.score-card {
+  border-radius: 10px;
+  padding: 15px 16px 0;
+}
+
+.score-detail-grid {
+  margin: 0 -16px;
+  padding: 12px 16px;
+  gap: 14px;
+}
+
+.score-main {
+  gap: 18px;
+  padding: 13px 0 11px;
+}
+
+.score-main strong {
+  font-size: clamp(30px, 3.2vw, 40px);
+}
+
+.score-stats {
+  gap: 18px;
+}
+
+/* Team cards and stats */
+.my-teams-section,
+.discover-section,
+.preferences-section {
+  margin-top: 19px;
+}
+
+.section-heading {
+  margin-bottom: 9px;
+}
+
+.section-heading h2 {
+  font-size: 13px;
+}
+
+.my-teams-grid,
+.stats-grid,
+.preferences-grid {
+  gap: 10px;
+}
+
+.team-card,
+.panel,
+.preference-card {
+  border-radius: 9px;
+  padding: 11px;
+}
+
+.team-stats {
+  margin-top: 10px;
+}
+
+.team-stats div {
+  padding: 7px;
+}
+
+.team-stats strong {
+  font-size: 12px;
+}
+
+.team-facts {
+  margin-top: 7px;
+}
+
+/* Discover cards */
+.discover-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.discover-grid .team-card {
+  padding: 9px;
+}
+
+/* Notifications */
+.notifications-panel {
+  top: 58px;
+  max-height: calc(100vh - 72px);
+  min-height: 460px;
+  border-radius: 9px;
+}
+
+.notifications-heading {
+  padding: 12px 11px 9px;
+}
+
+.notifications-heading h2 {
+  font-size: 11px;
+}
+
+.notification-tabs {
+  margin: 0 10px 5px;
+}
+
+.notification-tabs button {
+  padding: 7px 4px;
+  font-size: 8px;
+}
+
+.notification-item {
+  gap: 7px;
+  padding: 10px;
+}
+
+.notification-title {
+  font-size: 9px;
+}
+
+.notification-content > p {
+  font-size: 8px;
+}
+
+.notification-details {
+  padding: 6px 7px;
+}
+
+.notification-details div {
+  font-size: 8px;
+}
+
+/* Smaller desktop and tablet */
+@media (max-width: 1050px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr) 245px;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .discover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    min-height: 300px;
+  }
+
+  .auth-form-wrap {
+    padding: 34px 24px;
+  }
+
+  .dashboard-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .dashboard-main,
+  .notifications-panel {
+    width: 100%;
+  }
+
+  .notifications-panel {
+    position: static;
+    max-height: 480px;
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-teams {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .auth-brand {
+    padding: 24px 7%;
+  }
+
+  .brand-copy {
+    margin: 35px 0 24px;
+  }
+}
+
+/* ===== Final reference proportion corrections ===== */
+
+/* Login and signup */
+.auth-brand {
+  padding: 28px 7%;
+}
+
+.brand-copy {
+  max-width: 450px;
+}
+
+.brand-copy h1 {
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -1px;
+  margin-bottom: 14px;
+}
+
+.brand-copy p {
+  font-size: 12px;
+  line-height: 1.55;
+  max-width: 420px;
+}
+
+.brand-teams {
+  grid-template-columns: repeat(5, 53px);
+  gap: 5px;
+}
+
+.brand-teams span {
+  height: 27px;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+.auth-form-inner {
+  width: min(100%, 340px);
+}
+
+.auth-form-inner h2 {
+  font-size: 20px;
+}
+
+.muted {
+  font-size: 10px;
+  margin-bottom: 15px;
+}
+
+.auth-tabs {
+  margin-bottom: 14px;
+}
+
+.auth-tabs button {
+  padding: 8px;
+  font-size: 10px;
+}
+
+.auth-form-inner label {
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+
+.auth-form-inner input {
+  height: 35px;
+  margin-bottom: 12px;
+  font-size: 11px;
+}
+
+.primary-button {
+  font-size: 10px;
+  padding: 9px 15px;
+}
+
+/* Dashboard proportions */
+.dashboard-layout {
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 14px;
+  padding: 18px 22px 32px;
+}
+
+.welcome-row {
+  margin-bottom: 14px;
+}
+
+.welcome-row h1 {
+  font-size: 19px;
+}
+
+.score-card {
+  padding: 15px 17px 0;
+  border-radius: 10px;
+}
+
+.score-main {
+  gap: 20px;
+  padding: 12px 0 10px;
+}
+
+.score-main strong {
+  font-size: clamp(30px, 3vw, 40px);
+  letter-spacing: -1px;
+}
+
+.score-stats {
+  gap: 18px;
+}
+
+.score-detail-grid {
+  margin: 0 -17px;
+  padding: 11px 17px 12px;
+  gap: 14px;
+}
+
+.my-teams-section,
+.discover-section,
+.preferences-section {
+  margin-top: 18px;
+}
+
+.section-heading {
+  margin-bottom: 8px;
+}
+
+.section-heading h2 {
+  font-size: 13px;
+}
+
+.my-teams-grid,
+.stats-grid,
+.preferences-grid {
+  gap: 10px;
+}
+
+.team-card,
+.panel,
+.preference-card {
+  padding: 11px;
+  border-radius: 9px;
+}
+
+.team-stats {
+  margin-top: 10px;
+}
+
+.team-stats div {
+  padding: 7px;
+}
+
+.team-stats strong {
+  font-size: 12px;
+}
+
+/* Notification sidebar */
+.notifications-panel {
+  top: 58px;
+  max-height: calc(100vh - 72px);
+  min-height: 460px;
+  border-radius: 9px;
+}
+
+.notifications-heading {
+  padding: 12px 11px 9px;
+}
+
+.notifications-heading h2 {
+  font-size: 11px;
+}
+
+.notification-tabs {
+  margin: 0 10px 5px;
+}
+
+.notification-tabs button {
+  padding: 7px 4px;
+  font-size: 8px;
+}
+
+.notification-item {
+  padding: 9px 10px;
+  gap: 7px;
+}
+
+.notification-title {
+  font-size: 9px;
+}
+
+.notification-content > p {
+  font-size: 8px;
+}
+
+.notification-details {
+  padding: 6px 7px;
+}
+
+.notification-details div {
+  font-size: 8px;
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 12px;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .notifications-panel {
+    position: static;
+    width: 100%;
+    max-height: 480px;
+    min-height: 280px;
+  }
+
+  .auth-brand {
+    min-height: 300px;
+  }
+
+  .auth-form-inner {
+    max-width: 340px;
+  }
+}
+
+/* Discover teams: compact horizontal cards */
+.discover-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.discover-grid .team-card {
+  padding: 9px;
+  min-width: 0;
+}
+
+.discover-grid .team-card-title {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.discover-grid .team-card-title > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-grid .team-card-title h3 {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.discover-grid .team-card-title p {
+  font-size: 8px;
+  line-height: 1.3;
+}
+
+.discover-grid .follow-button {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 6px 9px;
+}
+
+@media (max-width: 1050px) {
+  .discover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .discover-grid {
+    grid-template-columns: 1fr;
+  }
+}

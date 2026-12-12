@@ -949,3 +949,96 @@
     padding: 6px 8px;
   }
 }
+
+/* Admin team editor */
+.admin-editor {
+  margin-bottom: 20px;
+  padding: 18px;
+}
+
+.admin-editor .section-heading {
+  margin-bottom: 16px;
+}
+
+.admin-editor .section-heading p {
+  margin: 5px 0 0;
+  color: #8994a1;
+  font-size: 11px;
+}
+
+.admin-editor form {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-editor label {
+  display: grid;
+  gap: 6px;
+  color: #56616e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-editor input,
+.admin-editor select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #e1e6eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #26313d;
+  font: inherit;
+}
+
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-editor form > button {
+  justify-self: start;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 16px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-editor form > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-message {
+  margin: 0;
+  color: #24865b;
+  font-size: 11px;
+}
+
+/* Notification action states */
+.notifications-heading button:disabled {
+  color: #aab2bc;
+  cursor: not-allowed;
+}
+
+.notification-details b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .admin-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .admin-fields {
+    grid-template-columns: 1fr;
+  }
+}

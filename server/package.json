@@ -10,6 +10,7 @@
     "seed:teams": "tsx --require ./scripts/set-mongodb-dns.cjs src/seeds/teams.ts",
     "seed:admin": "tsx --require ./scripts/set-mongodb-dns.cjs src/seeds/admin.ts",
     "seed:match": "tsx --require ./scripts/set-mongodb-dns.cjs src/seeds/match.ts",
+    "seed:team-data": "tsx --require ./scripts/set-mongodb-dns.cjs src/seeds/team-data.ts",
     "simulate:match": "tsx --require ./scripts/set-mongodb-dns.cjs src/seeds/simulate-match.ts"
   },
   "dependencies": {

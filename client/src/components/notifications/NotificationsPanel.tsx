@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Notification } from "../../types";
 import { TeamBadge } from "../common/TeamBadge";
+
 export function NotificationsPanel({
   notifications,
   onMarkAllRead,
@@ -9,18 +10,27 @@ export function NotificationsPanel({
   onMarkAllRead: () => void;
 }) {
   const [filter, setFilter] = useState<"all" | "unread">("all");
+
+  const unreadCount = notifications.filter((item) => item.unread).length;
+
   const visible = useMemo(
-    () => notifications.filter((n) => filter === "all" || n.unread),
+    () => notifications.filter((item) => filter === "all" || item.unread),
     [notifications, filter],
   );
+
   return (
     <aside className="notifications-panel">
       <div className="notifications-heading">
         <h2>Notifications</h2>
-        <button type="button" onClick={onMarkAllRead}>
+        <button
+          type="button"
+          onClick={onMarkAllRead}
+          disabled={unreadCount === 0}
+        >
           Mark all read
         </button>
       </div>
+
       <div className="notification-tabs">
         <button
           className={filter === "all" ? "active" : ""}
@@ -30,31 +40,36 @@ export function NotificationsPanel({
         >
           All <span>{notifications.length}</span>
         </button>
+
         <button
           className={filter === "unread" ? "active" : ""}
           onClick={() => setFilter("unread")}
           type="button"
           aria-pressed={filter === "unread"}
         >
-          Unread <span>{notifications.filter((n) => n.unread).length}</span>
+          Unread <span>{unreadCount}</span>
         </button>
       </div>
-      <div className="notification-list">
+
+      <div className="notification-list" aria-live="polite">
         {visible.map((item) => (
           <article
             className={`notification-item ${item.unread ? "unread" : ""}`}
             key={item.id}
           >
             <TeamBadge code={item.teamCode} />
+
             <div className="notification-content">
               <div className="notification-title">
                 <b>{item.title}</b>
-                {item.unread && <i />}
+                {item.unread && <i aria-label="Unread notification" />}
               </div>
+
               <p>{item.description}</p>
+
               {item.details && item.details.length > 0 && (
                 <>
-                  <small>Field changes</small>
+                  <small>Updated fields</small>
                   <div className="notification-details">
                     {item.details.map((detail) => (
                       <div key={detail.label}>
@@ -65,15 +80,17 @@ export function NotificationsPanel({
                   </div>
                 </>
               )}
+
               <small>{item.time}</small>
             </div>
           </article>
         ))}
+
         {visible.length === 0 && (
           <p className="empty-state">
             {filter === "unread"
-              ? "No unread notifications."
-              : "No notifications."}
+              ? "You're all caught up. No unread notifications."
+              : "No notifications yet. Team updates will appear here."}
           </p>
         )}
       </div>

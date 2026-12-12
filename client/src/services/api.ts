@@ -108,4 +108,27 @@ export const api = {
 
   getLiveMatch: () =>
     request<{ success: boolean; match: ApiMatch | null }>("/matches/live"),
+
+  updateTeam: (
+    teamId: string,
+    updates: Partial<
+      Pick<
+        ApiTeam,
+        | "captain"
+        | "headCoach"
+        | "homeGround"
+        | "titles"
+        | "wins"
+        | "losses"
+        | "points"
+      >
+    >,
+  ) =>
+    request<{ success: boolean; message: string; team: ApiTeam }>(
+      `/teams/${teamId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(updates),
+      },
+    ),
 };

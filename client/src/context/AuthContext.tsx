@@ -11,6 +11,7 @@ import { disconnectSocket } from "../services/socket";
 
 export type AuthContextValue = {
   username: string;
+  role: "user" | "admin" | null;
   isAuthenticated: boolean;
   loading: boolean;
   authenticating: boolean;
@@ -25,6 +26,7 @@ export { AuthContext };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [username, setUsername] = useState("");
+  const [role, setRole] = useState<"user" | "admin" | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authenticating, setAuthenticating] = useState(false);
@@ -34,14 +36,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("ipl_username");
     disconnectSocket();
     setUsername("");
+    setRole(null);
     setIsAuthenticated(false);
   }, []);
 
   const saveSession = useCallback(
-    (data: { token: string; user: { username: string } }) => {
+    (data: {
+      token: string;
+      user: { username: string; role: "user" | "admin" };
+    }) => {
       localStorage.setItem("ipl_token", data.token);
       localStorage.setItem("ipl_username", data.user.username);
       setUsername(data.user.username);
+      setRole(data.user.role);
       setIsAuthenticated(true);
     },
     [],
@@ -64,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!cancelled) {
           localStorage.setItem("ipl_username", user.username);
           setUsername(user.username);
+          setRole(user.role);
           setIsAuthenticated(true);
         }
       } catch {
@@ -101,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       username,
+      role,
       isAuthenticated,
       loading,
       authenticating,
@@ -108,7 +117,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register: (u: string, p: string) => authenticate("register", u, p),
       logout,
     }),
-    [username, isAuthenticated, loading, authenticating, authenticate, logout],
+    [
+      username,
+      role,
+      isAuthenticated,
+      loading,
+      authenticating,
+      authenticate,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

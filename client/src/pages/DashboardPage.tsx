@@ -14,6 +14,7 @@ import { connectSocket } from "../services/socket";
 import { demoDashboard } from "../services/mockData";
 import type { ApiMatch, ApiNotification, ApiTeam } from "../types/api";
 import type { DashboardData, Notification, Team } from "../types";
+import { AdminTeamEditor } from "../components/teams/AdminTeamEditor";
 
 function mapApiTeam(team: ApiTeam): Team {
   return {
@@ -137,13 +138,16 @@ function mapApiNotification(
       label: change.field
         .replace(/([a-z])([A-Z])/g, "$1 $2")
         .replace(/^./, (character) => character.toUpperCase()),
-      value: formatNotificationValue(change.newValue),
+      value:
+        change.oldValue === undefined
+          ? formatNotificationValue(change.newValue)
+          : `${formatNotificationValue(change.oldValue)} → ${formatNotificationValue(change.newValue)}`,
     })),
   };
 }
 
 export function DashboardPage() {
-  const { username, logout } = useAuth();
+  const { username, logout, role } = useAuth();
   const [data, setData] = useState<DashboardData>({
     ...demoDashboard,
     user: { username: username || "Rahul" },
@@ -164,6 +168,10 @@ export function DashboardPage() {
     Record<string, PreferenceField[]>
   >({});
   const [liveScore, setLiveScore] = useState<LiveScore | null>(null);
+  const allTeams = useMemo(
+    () => [...data.followedTeams, ...data.discoverTeams],
+    [data.followedTeams, data.discoverTeams],
+  );
   const followedIds = useMemo(
     () => new Set(data.followedTeams.map((t) => t.id)),
     [data.followedTeams],
@@ -375,6 +383,17 @@ export function DashboardPage() {
       });
     }
   };
+  const handleAdminTeamUpdate = (updatedTeam: Team) => {
+    setData((current) => ({
+      ...current,
+      followedTeams: current.followedTeams.map((team) =>
+        team.id === updatedTeam.id ? updatedTeam : team,
+      ),
+      discoverTeams: current.discoverTeams.map((team) =>
+        team.id === updatedTeam.id ? updatedTeam : team,
+      ),
+    }));
+  };
   return (
     <div className="dashboard-shell">
       <Header username={username || data.user.username} onLogout={logout} />
@@ -387,6 +406,12 @@ export function DashboardPage() {
             </div>
           </div>
           {apiNotice && <div className="api-notice">{apiNotice}</div>}
+          {role === "admin" && (
+            <AdminTeamEditor
+              teams={allTeams}
+              onUpdated={handleAdminTeamUpdate}
+            />
+          )}
           <Scoreboard score={liveScore ?? data.score} />
           <section className="my-teams-section">
             <div className="section-heading">
@@ -405,7 +430,7 @@ export function DashboardPage() {
               ))}
             </div>
           </section>
-          <StatsPanels teams={data.followedTeams} />
+          <StatsPanels allTeams={allTeams} followedTeams={data.followedTeams} />
           <section className="discover-section">
             <div className="section-heading">
               <h2>Discover teams</h2>

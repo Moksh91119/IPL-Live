@@ -7,6 +7,8 @@ import mongoose from "mongoose";
 import { createServer } from "node:http";
 import { connectDatabase } from "./config/database.js";
 import authRoutes from "./auth/auth.routes.js";
+import teamRoutes from "./teams/team.routes.js";
+import subscriptionRoutes from "./subscriptions/subscription.routes.js";
 
 const app = express();
 
@@ -20,6 +22,8 @@ app.use(
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/teams", teamRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.status(200).json({

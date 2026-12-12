@@ -64,7 +64,7 @@ export async function subscribeToTeam(req: Request, res: Response) {
     { userId, teamId },
     { $set: { fields: parsed.data.fields } },
     {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       runValidators: true,
       setDefaultsOnInsert: true,

@@ -75,7 +75,7 @@ export async function updateTeam(req: Request, res: Response) {
     req.params.id,
     { $set: update },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     },
   );

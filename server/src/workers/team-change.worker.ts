@@ -1,17 +1,16 @@
-import mongoose from "mongoose";
-
 import { Team } from "../models/Team.js";
 import { ChangeStreamState } from "../models/ChangeStreamState.js";
 import { processTeamChange } from "../services/notification.service.js";
 
 const STREAM_NAME = "team-updates";
+const RECONNECT_DELAY = 3000;
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function startTeamChangeWorker(
   io: Parameters<typeof processTeamChange>[1],
 ) {
-  console.log("Starting team Change Stream worker...");
+  console.log("[TEAM STREAM] Worker started");
 
   while (true) {
     let stream: ReturnType<typeof Team.watch> | undefined;
@@ -28,8 +27,8 @@ export async function startTeamChangeWorker(
 
       console.log(
         state?.resumeToken
-          ? "Resuming Team Change Stream"
-          : "Starting new Team Change Stream",
+          ? "[TEAM STREAM] Resuming from saved token"
+          : "[TEAM STREAM] Starting new stream",
       );
 
       await new Promise<void>((resolve, reject) => {
@@ -52,6 +51,7 @@ export async function startTeamChangeWorker(
                 io,
               );
             }
+
             await ChangeStreamState.findOneAndUpdate(
               { name: STREAM_NAME },
               {
@@ -64,44 +64,54 @@ export async function startTeamChangeWorker(
                 returnDocument: "after",
               },
             );
+
+            console.log("[TEAM STREAM] Event processed");
           });
 
           queue.catch((error) => {
-            console.error("Change processing failed:", error);
+            console.error("[TEAM STREAM] Processing failed:", error);
+
             void stream!.close();
             finish(error);
           });
         });
 
         stream!.on("error", (error) => {
+          console.error("[TEAM STREAM] Stream error:", error);
           finish(error);
         });
 
         stream!.on("close", () => {
+          console.log("[TEAM STREAM] Stream closed");
           finish();
         });
 
         stream!.on("end", () => {
+          console.log("[TEAM STREAM] Stream ended");
           finish();
         });
       });
     } catch (error) {
-      console.error("Team Change Stream error:", error);
+      console.error("[TEAM STREAM] Worker error:", error);
 
       const code = (error as { code?: number }).code;
 
-      if (code === 136 || code === 237) {
+      // MongoDB ChangeStreamHistoryLost
+      if (code === 286) {
+        console.error(
+          "[TEAM STREAM] Resume history lost. Clearing expired token.",
+        );
+
         await ChangeStreamState.deleteOne({
           name: STREAM_NAME,
         });
-
-        console.error("Resume token expired. Starting a fresh stream.");
       }
     } finally {
       await stream?.close().catch(() => undefined);
     }
 
-    console.log("Reconnecting Change Stream in 3 seconds...");
-    await delay(3000);
+    console.log(`[TEAM STREAM] Reconnecting in ${RECONNECT_DELAY}ms`);
+
+    await delay(RECONNECT_DELAY);
   }
 }

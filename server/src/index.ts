@@ -16,6 +16,7 @@ import notificationRoutes from "./notifications/notification.routes.js";
 
 import { initializeSocket } from "./sockets/socket.js";
 import { startMatchChangeWorker } from "./workers/match-change.worker.js";
+import { startTeamChangeWorker } from "./workers/team-change.worker.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -54,11 +55,12 @@ const PORT = Number(process.env.PORT) || 5000;
 async function startServer() {
   await connectDatabase();
 
+  void startTeamChangeWorker(io);
+  void startMatchChangeWorker(io);
+
   httpServer.listen(PORT, () => {
     console.log(`IPL Live API running on port ${PORT}`);
   });
-
-  await startMatchChangeWorker(io);
 }
 
 startServer().catch((error) => {

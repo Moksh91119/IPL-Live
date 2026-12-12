@@ -15,7 +15,6 @@ import subscriptionRoutes from "./subscriptions/subscription.routes.js";
 import notificationRoutes from "./notifications/notification.routes.js";
 
 import { initializeSocket } from "./sockets/socket.js";
-import { startTeamChangeWorker } from "./workers/team-change.worker.js";
 import { startMatchChangeWorker } from "./workers/match-change.worker.js";
 
 const app = express();
@@ -48,6 +47,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 const io = initializeSocket(httpServer);
+app.locals.io = io;
 
 const PORT = Number(process.env.PORT) || 5000;
 
@@ -58,7 +58,6 @@ async function startServer() {
     console.log(`IPL Live API running on port ${PORT}`);
   });
 
-  void startTeamChangeWorker(io);
   await startMatchChangeWorker(io);
 }
 

@@ -237,6 +237,12 @@ export function DashboardPage() {
     if (!token) return;
 
     const socket = connectSocket(token);
+    socket.on("connect", () => {
+      console.log("Notification socket connected:", socket.id);
+    });
+    socket.on("connect_error", (error) => {
+      console.error("Notification socket connection failed:", error.message);
+    });
     socket.on("match:score", (match: LiveMatch) =>
       setLiveScore(mapLiveMatch(match)),
     );

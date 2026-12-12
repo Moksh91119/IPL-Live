@@ -5,10 +5,45 @@ import { connectDatabase } from "../config/database.js";
 import { Match } from "../models/Match.js";
 
 const outcomes = [0, 1, 4, 2, 1, 6, 0, 1, 2, 4, 1, 0, 3, 1, 6, 0, 1, 2, 4, 1];
+const wicketBalls = new Set([11, 25]);
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function getLegalBallCount(overs: string): number {
+  const [completedOvers, ballsInOver] = overs.split(".").map(Number);
+
+  if (
+    !Number.isInteger(completedOvers) ||
+    !Number.isInteger(ballsInOver) ||
+    completedOvers < 0 ||
+    ballsInOver < 0 ||
+    ballsInOver > 5
+  ) {
+    throw new Error(`Invalid overs format: ${overs}`);
+  }
+
+  return completedOvers * 6 + ballsInOver;
+}
+
+function swapStrike(match: Awaited<ReturnType<typeof Match.findOne>>) {
+  if (!match) return;
+
+  const activeBatters = match.batters.filter((batter) => !batter.isOut);
+
+  if (activeBatters.length !== 2) return;
+
+  const striker = activeBatters.find((batter) => batter.isOnStrike);
+  const nonStriker = activeBatters.find((batter) => !batter.isOnStrike);
+
+  if (!striker || !nonStriker) return;
+
+  striker.isOnStrike = false;
+  nonStriker.isOnStrike = true;
+}
+
 async function simulateMatch() {
+  const delayMs = Math.max(0, Number(process.env.SIMULATION_DELAY_MS ?? 2500));
+
   try {
     await connectDatabase();
 
@@ -20,11 +55,9 @@ async function simulateMatch() {
 
     console.log(`Simulating: ${match.matchName}`);
 
-    let ballIndex = 0;
+    let legalBallCount = getLegalBallCount(match.overs);
 
     while (match.status === "live") {
-      const outcome = outcomes[ballIndex % outcomes.length];
-
       const striker = match.batters.find(
         (batter) => batter.isOnStrike && !batter.isOut,
       );
@@ -33,10 +66,11 @@ async function simulateMatch() {
         throw new Error("No active striker found.");
       }
 
-      const isWicket = ballIndex === 11 || ballIndex === 25;
-      const currentBalls = match.currentOverBalls;
+      const ballIndex = legalBallCount;
+      const outcome = outcomes[ballIndex % outcomes.length];
+      const isWicket = wicketBalls.has(ballIndex);
 
-      // Every simulated delivery in this demo is legal.
+      // Every simulated delivery is a legal ball.
       striker.balls += 1;
 
       if (isWicket) {
@@ -44,10 +78,9 @@ async function simulateMatch() {
         striker.isOut = true;
         striker.isOnStrike = false;
 
-        currentBalls.push("W");
+        match.currentOverBalls.push("W");
         match.bowler.wickets += 1;
 
-        // A new batter enters unless the innings is all out.
         if (match.wickets < 10) {
           match.batters.push({
             name: `Batter ${match.batters.length + 1}`,
@@ -62,42 +95,27 @@ async function simulateMatch() {
         match.runs += outcome;
         match.bowler.runsConceded += outcome;
 
-        currentBalls.push(outcome === 0 ? "•" : String(outcome));
+        match.currentOverBalls.push(outcome === 0 ? "•" : String(outcome));
 
         if (outcome % 2 === 1) {
-          const activeBatters = match.batters.filter((batter) => !batter.isOut);
-
-          activeBatters.forEach((batter) => {
-            batter.isOnStrike = !batter.isOnStrike;
-          });
+          swapStrike(match);
         }
       }
 
-      const completedBalls = Number(match.overs.split(".")[1] || 0) + 1;
+      legalBallCount += 1;
 
-      const completedOvers = Number(match.overs.split(".")[0] || 0);
+      const completedOvers = Math.floor(legalBallCount / 6);
+      const ballsInOver = legalBallCount % 6;
 
-      if (completedBalls === 6) {
-        match.overs = `${completedOvers + 1}.0`;
-        match.bowler.overs = match.overs;
+      match.overs = `${completedOvers}.${ballsInOver}`;
+      match.bowler.overs = match.overs;
+
+      if (ballsInOver === 0) {
+        swapStrike(match);
         match.currentOverBalls = [];
-
-        const activeBatters = match.batters.filter((batter) => !batter.isOut);
-
-        activeBatters.forEach((batter) => {
-          batter.isOnStrike = !batter.isOnStrike;
-        });
-      } else {
-        match.overs = `${completedOvers}.${completedBalls}`;
-        match.bowler.overs = match.overs;
-        match.currentOverBalls = currentBalls;
       }
 
-      if (
-        match.wickets >= 10 ||
-        completedOvers >= match.totalOvers ||
-        (completedOvers === match.totalOvers - 1 && completedBalls === 6)
-      ) {
+      if (match.wickets >= 10 || legalBallCount >= match.totalOvers * 6) {
         match.status = "completed";
       }
 
@@ -107,8 +125,9 @@ async function simulateMatch() {
         `${match.battingTeam}: ${match.runs}/${match.wickets} (${match.overs})`,
       );
 
-      ballIndex++;
-      await delay(2500);
+      if (match.status === "live") {
+        await delay(delayMs);
+      }
     }
 
     console.log("Match simulation completed.");
@@ -120,4 +139,4 @@ async function simulateMatch() {
   }
 }
 
-simulateMatch();
+void simulateMatch();

@@ -67,6 +67,7 @@ function mapLiveMatch(match: LiveMatch): LiveScore {
     runs: match.runs,
     wickets: match.wickets,
     overs: match.overs,
+    totalOvers: match.totalOvers,
     runRate: calculateRunRate(match.runs, match.overs),
     recentBalls: match.currentOverBalls,
 

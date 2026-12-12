@@ -34,6 +34,7 @@ export type Score = {
   runs: number;
   wickets: number;
   overs: string;
+  totalOvers?: number;
   runRate: string;
   target?: number;
   recentBalls: string[];

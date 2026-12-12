@@ -8,7 +8,9 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "seed:teams": "tsx src/seeds/teams.ts",
-    "seed:admin": "tsx src/seeds/admin.ts"
+    "seed:admin": "tsx src/seeds/admin.ts",
+    "seed:match": "tsx src/seeds/match.ts",
+    "simulate:match": "tsx src/seeds/simulate-match.ts"
   },
   "dependencies": {
     "argon2": "0.44.0",

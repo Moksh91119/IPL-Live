@@ -46,8 +46,12 @@ export async function startTeamChangeWorker(
 
         stream!.on("change", (change) => {
           queue = queue.then(async () => {
-            await processTeamChange(change, io);
-
+            if ("documentKey" in change) {
+              await processTeamChange(
+                change as unknown as Parameters<typeof processTeamChange>[0],
+                io,
+              );
+            }
             await ChangeStreamState.findOneAndUpdate(
               { name: STREAM_NAME },
               {

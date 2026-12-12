@@ -10,11 +10,13 @@ import { connectDatabase } from "./config/database.js";
 
 import authRoutes from "./auth/auth.routes.js";
 import teamRoutes from "./teams/team.routes.js";
+import matchRoutes from "./matches/match.routes.js";
 import subscriptionRoutes from "./subscriptions/subscription.routes.js";
 import notificationRoutes from "./notifications/notification.routes.js";
 
 import { initializeSocket } from "./sockets/socket.js";
 import { startTeamChangeWorker } from "./workers/team-change.worker.js";
+import { startMatchChangeWorker } from "./workers/match-change.worker.js";
 
 const app = express();
 const httpServer = createServer(app);
@@ -31,6 +33,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/teams", teamRoutes);
+app.use("/api/matches", matchRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/notifications", notificationRoutes);
 
@@ -56,6 +59,7 @@ async function startServer() {
   });
 
   void startTeamChangeWorker(io);
+  await startMatchChangeWorker(io);
 }
 
 startServer().catch((error) => {
